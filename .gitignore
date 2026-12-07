@@ -2,6 +2,7 @@ node_modules/
 .next/
 .open-next/
 .sst/
+.vercel/
 out/
 dist/
 coverage/
@@ -12,3 +13,6 @@ supabase/.branches/
 supabase/.temp/
 *.tsbuildinfo
 next-env.d.ts
+
+.vercel
+.env*
