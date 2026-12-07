@@ -104,8 +104,10 @@ export function SettingsClient({ installUrl }: { installUrl: string }) {
   return (
     <div className="space-y-6 max-w-3xl">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">Account Settings</h1>
-        <p className="text-sm text-zinc-500">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+          Account Settings
+        </h1>
+        <p className="text-sm text-muted-foreground">
           Manage your profile, connected GitHub App installations, and account lifecycle.
         </p>
       </div>
@@ -128,14 +130,14 @@ export function SettingsClient({ installUrl }: { installUrl: string }) {
         <CardContent>
           <form onSubmit={handleSaveName} className="space-y-4">
             <div className="space-y-1">
-              <label className="text-xs font-medium text-zinc-600">Email</label>
+              <label className="text-xs font-medium text-muted-foreground">Email</label>
               <Input value={account?.user.email ?? ""} disabled />
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-medium text-zinc-600">Display Name</label>
+              <label className="text-xs font-medium text-muted-foreground">Display Name</label>
               <Input value={name} onChange={(e) => setName(e.target.value)} />
             </div>
-            <Button type="submit" size="sm" disabled={saving}>
+            <Button type="submit" size="sm" className="w-full sm:w-auto" disabled={saving}>
               {saving ? "Saving..." : "Save Profile"}
             </Button>
           </form>
@@ -143,7 +145,7 @@ export function SettingsClient({ installUrl }: { installUrl: string }) {
       </Card>
 
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
+        <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 space-y-0">
           <div>
             <CardTitle className="text-base">GitHub App Installations</CardTitle>
             <CardDescription>
@@ -151,7 +153,7 @@ export function SettingsClient({ installUrl }: { installUrl: string }) {
             </CardDescription>
           </div>
           <a href={installUrl} target="_blank" rel="noreferrer">
-            <Button variant="outline" size="sm">
+            <Button variant="outline" size="sm" className="w-full sm:w-auto">
               Connect Installation
               <ExternalLink className="h-3.5 w-3.5" />
             </Button>
@@ -159,16 +161,18 @@ export function SettingsClient({ installUrl }: { installUrl: string }) {
         </CardHeader>
         <CardContent className="space-y-2">
           {(account?.installations ?? []).length === 0 ? (
-            <p className="text-sm text-zinc-500">No GitHub App installations linked.</p>
+            <p className="text-sm text-muted-foreground">No GitHub App installations linked.</p>
           ) : (
             account?.installations.map((inst) => (
               <div
                 key={inst.id}
-                className="flex items-center justify-between rounded-lg border border-zinc-200 px-3 py-2"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border px-3 py-2"
               >
-                <div>
-                  <div className="text-sm font-medium text-zinc-900">{inst.account_login}</div>
-                  <div className="text-xs text-zinc-500">
+                <div className="min-w-0">
+                  <div className="text-sm font-medium text-foreground break-all">
+                    {inst.account_login}
+                  </div>
+                  <div className="text-xs text-muted-foreground">
                     {inst.account_type} &middot; ID {inst.github_installation_id}
                   </div>
                 </div>
@@ -181,27 +185,34 @@ export function SettingsClient({ installUrl }: { installUrl: string }) {
         </CardContent>
       </Card>
 
-      <Card className="border-red-200">
+      <Card className="border-destructive/40">
         <CardHeader>
-          <CardTitle className="text-base text-red-700">Danger Zone — Delete Account</CardTitle>
+          <CardTitle className="text-base text-destructive">
+            Danger Zone — Delete Account
+          </CardTitle>
           <CardDescription>
             Requires a fresh GitHub re-authentication (within 5 minutes) and typing{" "}
-            <span className="font-mono font-semibold text-zinc-900">DELETE MY ACCOUNT</span>.
+            <span className="font-mono font-semibold text-foreground">DELETE MY ACCOUNT</span>.
             Orphaned repository webhooks and unshared reports are removed while shared reports remain for active co-subscribers.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <Alert variant="warning">
             <AlertTitle>Step 1: Fresh Re-Authentication</AlertTitle>
-            <AlertDescription className="flex items-center justify-between gap-4 pt-1">
+            <AlertDescription className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-1">
               <span>Re-authenticate with GitHub if your session is older than 5 minutes.</span>
-              <Button variant="outline" size="sm" onClick={handleReauth}>
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full sm:w-auto shrink-0"
+                onClick={handleReauth}
+              >
                 Re-authenticate
               </Button>
             </AlertDescription>
           </Alert>
           <div className="space-y-2">
-            <label className="text-xs font-medium text-zinc-700">
+            <label className="text-xs font-medium text-foreground">
               Step 2: Type DELETE MY ACCOUNT to confirm
             </label>
             <Input
@@ -212,6 +223,7 @@ export function SettingsClient({ installUrl }: { installUrl: string }) {
           </div>
           <Button
             variant="destructive"
+            className="w-full sm:w-auto"
             disabled={deleting || phrase !== "DELETE MY ACCOUNT"}
             onClick={handleDeleteAccount}
           >

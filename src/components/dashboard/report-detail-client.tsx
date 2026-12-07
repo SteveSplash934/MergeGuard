@@ -124,7 +124,9 @@ export function ReportDetailClient({ reportId }: { reportId: string }) {
   }
 
   if (loading) {
-    return <div className="py-12 text-center text-sm text-zinc-500">Loading report...</div>;
+    return (
+      <div className="py-12 text-center text-sm text-muted-foreground">Loading report...</div>
+    );
   }
 
   if (!data) {
@@ -142,16 +144,18 @@ export function ReportDetailClient({ reportId }: { reportId: string }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-1">
+      <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
+        <div className="space-y-1 min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <Link href="/reports" className="text-xs text-zinc-500 hover:underline">
+            <Link href="/reports" className="text-xs text-muted-foreground hover:underline">
               Reports
             </Link>
-            <span className="text-xs text-zinc-400">/</span>
-            <span className="text-xs text-zinc-600">{pr.repo?.full_name}</span>
+            <span className="text-xs text-muted-foreground">/</span>
+            <span className="text-xs text-muted-foreground break-all">
+              {pr.repo?.full_name}
+            </span>
           </div>
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">
+          <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground break-words">
             #{pr.pr_number} {pr.title}
           </h1>
           <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -161,19 +165,18 @@ export function ReportDetailClient({ reportId }: { reportId: string }) {
               v{report.version}
             </Badge>
             {report.is_latest && <Badge variant="secondary">Latest</Badge>}
-            <span className="text-xs text-zinc-500">
+            <span className="text-xs text-muted-foreground break-all">
               {pr.head_branch} &rarr; {pr.base_branch} &middot; by {pr.author_github_login}
             </span>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Immutable version switcher (ADR-019) */}
+        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2 shrink-0">
           <select
             aria-label="Report version"
             value={report.id}
             onChange={(e) => router.push(`/reports/${e.target.value}`)}
-            className="h-9 rounded-md border border-zinc-200 bg-white px-3 text-sm"
+            className="h-9 rounded-md border border-input bg-background px-3 text-sm text-foreground"
           >
             {versions.map((v) => (
               <option key={v.id} value={v.id}>
@@ -183,16 +186,16 @@ export function ReportDetailClient({ reportId }: { reportId: string }) {
           </select>
 
           <a href={pr.html_url} target="_blank" rel="noreferrer">
-            <Button variant="outline" size="sm">
+            <Button variant="outline" size="sm" className="w-full sm:w-auto">
               GitHub PR
               <ExternalLink className="h-3.5 w-3.5" />
             </Button>
           </a>
 
-          {/* Admin/Maintainer-only Rerun button (ADR-016) */}
           {can_rerun && (
             <Button
               size="sm"
+              className="w-full sm:w-auto"
               disabled={rerunning || hasInFlightVersion}
               onClick={handleRerun}
             >
@@ -213,10 +216,10 @@ export function ReportDetailClient({ reportId }: { reportId: string }) {
         <Alert variant="warning">
           <AlertTriangle className="h-4 w-4 inline mr-2" />
           <AlertTitle>Partial Analysis</AlertTitle>
-          <AlertDescription>
+          <AlertDescription className="break-words">
             Analyzed {report.partial_metadata.analyzed_count} prioritized file(s); skipped{" "}
             {report.partial_metadata.skipped_count} file(s):{" "}
-            <span className="font-mono text-xs">
+            <span className="font-mono text-xs break-all">
               {report.partial_metadata.skipped_paths.join(", ")}
             </span>
           </AlertDescription>
@@ -234,12 +237,12 @@ export function ReportDetailClient({ reportId }: { reportId: string }) {
 
       {report.report_payload && (
         <>
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid gap-4 sm:gap-6 lg:grid-cols-2">
             <Card>
               <CardHeader>
                 <CardTitle className="text-base">Plain-English Risk Summary</CardTitle>
               </CardHeader>
-              <CardContent className="text-sm leading-relaxed text-zinc-700">
+              <CardContent className="text-sm leading-relaxed text-foreground/90">
                 {report.report_payload.plain_english_summary}
               </CardContent>
             </Card>
@@ -248,7 +251,7 @@ export function ReportDetailClient({ reportId }: { reportId: string }) {
               <CardHeader>
                 <CardTitle className="text-base">Stakeholder Release Notes</CardTitle>
               </CardHeader>
-              <CardContent className="text-sm leading-relaxed text-zinc-700">
+              <CardContent className="text-sm leading-relaxed text-foreground/90">
                 {report.report_payload.stakeholder_release_notes}
               </CardContent>
             </Card>
@@ -265,26 +268,27 @@ export function ReportDetailClient({ reportId }: { reportId: string }) {
             </CardHeader>
             <CardContent className="space-y-4">
               {report.report_payload.findings.length === 0 ? (
-                <p className="text-sm text-zinc-500">No high-signal risks identified.</p>
+                <p className="text-sm text-muted-foreground">No high-signal risks identified.</p>
               ) : (
                 report.report_payload.findings.map((f, idx) => (
                   <div
                     key={`${f.file_path}-${idx}`}
-                    className="rounded-lg border border-zinc-200 p-4 space-y-2"
+                    className="rounded-lg border border-border bg-background p-4 space-y-2"
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
                         <RiskBadge risk={f.severity} />
                         <Badge variant="outline">{f.category}</Badge>
                         {f.uncertain && <Badge variant="warning">uncertain</Badge>}
                       </div>
-                      <span className="font-mono text-xs text-zinc-600">
+                      <span className="font-mono text-xs text-muted-foreground break-all">
                         {f.file_path}:{f.start_line}-{f.end_line}
                       </span>
                     </div>
-                    <p className="text-sm text-zinc-800">{f.explanation}</p>
-                    <p className="text-xs text-zinc-600">
-                      <strong>Recommended action:</strong> {f.recommended_action}
+                    <p className="text-sm text-foreground">{f.explanation}</p>
+                    <p className="text-xs text-muted-foreground">
+                      <strong className="text-foreground">Recommended action:</strong>{" "}
+                      {f.recommended_action}
                     </p>
                   </div>
                 ))
@@ -298,7 +302,7 @@ export function ReportDetailClient({ reportId }: { reportId: string }) {
                 <CardTitle className="text-base">Recommended Actions</CardTitle>
               </CardHeader>
               <CardContent>
-                <ul className="list-disc pl-5 space-y-1 text-sm text-zinc-700">
+                <ul className="list-disc pl-5 space-y-1 text-sm text-foreground/90">
                   {report.report_payload.recommended_actions.map((act, i) => (
                     <li key={i}>{act}</li>
                   ))}
@@ -318,40 +322,71 @@ export function ReportDetailClient({ reportId }: { reportId: string }) {
         </CardHeader>
         <CardContent>
           {deliveries.length === 0 ? (
-            <p className="text-sm text-zinc-500">
+            <p className="text-sm text-muted-foreground">
               No email notifications queued for this report version.
             </p>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Recipient</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Attempts</TableHead>
-                  <TableHead>Error / Sent At</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
+            <>
+              <div className="space-y-3 md:hidden">
                 {deliveries.map((d) => (
-                  <TableRow key={d.id}>
-                    <TableCell>
-                      <div className="font-medium text-zinc-900">{d.recipient_name}</div>
-                      {d.recipient_email && (
-                        <div className="text-xs text-zinc-500">{d.recipient_email}</div>
-                      )}
-                    </TableCell>
-                    <TableCell>
+                  <div
+                    key={d.id}
+                    className="rounded-lg border border-border bg-background p-3 space-y-1.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="font-medium text-foreground text-sm">
+                        {d.recipient_name}
+                      </div>
                       <DeliveryStatusBadge status={d.status} />
-                    </TableCell>
-                    <TableCell>{d.attempt_count}</TableCell>
-                    <TableCell className="text-xs text-zinc-500">
-                      {d.last_error_code ??
-                        (d.sent_at ? new Date(d.sent_at).toLocaleString() : "—")}
-                    </TableCell>
-                  </TableRow>
+                    </div>
+                    {d.recipient_email && (
+                      <div className="text-xs text-muted-foreground break-all">
+                        {d.recipient_email}
+                      </div>
+                    )}
+                    <div className="flex items-center justify-between text-xs text-muted-foreground">
+                      <span>Attempts: {d.attempt_count}</span>
+                      <span>
+                        {d.last_error_code ??
+                          (d.sent_at ? new Date(d.sent_at).toLocaleString() : "—")}
+                      </span>
+                    </div>
+                  </div>
                 ))}
-              </TableBody>
-            </Table>
+              </div>
+              <div className="hidden md:block">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Recipient</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Attempts</TableHead>
+                      <TableHead>Error / Sent At</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {deliveries.map((d) => (
+                      <TableRow key={d.id}>
+                        <TableCell>
+                          <div className="font-medium text-foreground">{d.recipient_name}</div>
+                          {d.recipient_email && (
+                            <div className="text-xs text-muted-foreground">{d.recipient_email}</div>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          <DeliveryStatusBadge status={d.status} />
+                        </TableCell>
+                        <TableCell>{d.attempt_count}</TableCell>
+                        <TableCell className="text-xs text-muted-foreground">
+                          {d.last_error_code ??
+                            (d.sent_at ? new Date(d.sent_at).toLocaleString() : "—")}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </>
           )}
         </CardContent>
       </Card>

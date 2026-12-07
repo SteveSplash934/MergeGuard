@@ -49,10 +49,10 @@ export function ActivityClient() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
           Activity / Audit Log
         </h1>
-        <p className="text-sm text-zinc-500">
+        <p className="text-sm text-muted-foreground">
           Append-only record of your actions and permitted repository monitoring transitions.
         </p>
       </div>
@@ -70,40 +70,79 @@ export function ActivityClient() {
         </CardHeader>
         <CardContent>
           {loading && rows.length === 0 ? (
-            <div className="py-8 text-center text-sm text-zinc-500">Loading activity...</div>
+            <div className="py-8 text-center text-sm text-muted-foreground">
+              Loading activity...
+            </div>
           ) : rows.length === 0 ? (
-            <div className="py-8 text-center text-sm text-zinc-500">No audit events recorded yet.</div>
+            <div className="py-8 text-center text-sm text-muted-foreground">
+              No audit events recorded yet.
+            </div>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Action</TableHead>
-                  <TableHead>Resource</TableHead>
-                  <TableHead>Repository</TableHead>
-                  <TableHead>Details</TableHead>
-                  <TableHead>Timestamp</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
+            <>
+              {/* Mobile cards */}
+              <div className="space-y-3 md:hidden">
                 {rows.map((r) => (
-                  <TableRow key={r.id}>
-                    <TableCell>
+                  <div
+                    key={r.id}
+                    className="rounded-lg border border-border bg-background p-3 space-y-1.5"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <Badge variant="outline" className="font-mono">
                         {r.action}
                       </Badge>
-                    </TableCell>
-                    <TableCell className="text-xs text-zinc-600">{r.resource_type}</TableCell>
-                    <TableCell className="text-sm">{r.repo_full_name ?? "—"}</TableCell>
-                    <TableCell className="font-mono text-xs text-zinc-500">
+                      <span className="text-xs text-muted-foreground">{r.resource_type}</span>
+                    </div>
+                    {r.repo_full_name && (
+                      <div className="text-sm font-medium text-foreground break-all">
+                        {r.repo_full_name}
+                      </div>
+                    )}
+                    <div className="font-mono text-xs text-muted-foreground break-all">
                       {JSON.stringify(r.metadata)}
-                    </TableCell>
-                    <TableCell className="text-xs text-zinc-500">
+                    </div>
+                    <div className="text-xs text-muted-foreground">
                       {new Date(r.created_at).toLocaleString()}
-                    </TableCell>
-                  </TableRow>
+                    </div>
+                  </div>
                 ))}
-              </TableBody>
-            </Table>
+              </div>
+
+              {/* Desktop table */}
+              <div className="hidden md:block">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Action</TableHead>
+                      <TableHead>Resource</TableHead>
+                      <TableHead>Repository</TableHead>
+                      <TableHead>Details</TableHead>
+                      <TableHead>Timestamp</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {rows.map((r) => (
+                      <TableRow key={r.id}>
+                        <TableCell>
+                          <Badge variant="outline" className="font-mono">
+                            {r.action}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-xs text-muted-foreground">
+                          {r.resource_type}
+                        </TableCell>
+                        <TableCell className="text-sm">{r.repo_full_name ?? "—"}</TableCell>
+                        <TableCell className="font-mono text-xs text-muted-foreground">
+                          {JSON.stringify(r.metadata)}
+                        </TableCell>
+                        <TableCell className="text-xs text-muted-foreground">
+                          {new Date(r.created_at).toLocaleString()}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </>
           )}
           {nextCursor && (
             <div className="mt-4 flex justify-center">

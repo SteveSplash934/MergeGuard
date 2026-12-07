@@ -73,26 +73,27 @@ export default async function OverviewPage() {
   return (
     <AppShell userEmail={session.user.email} userName={session.user.name}>
       <div className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">Overview</h1>
-            <p className="text-sm text-zinc-500">
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">Overview</h1>
+            <p className="text-sm text-muted-foreground">
               30-day post-merge risk posture and pipeline health.
             </p>
           </div>
-          <div className="flex gap-2">
-            <Link href="/repositories">
-              <Button variant="outline" size="sm">
+          <div className="flex flex-wrap gap-2">
+            <Link href="/repositories" className="flex-1 sm:flex-none">
+              <Button variant="outline" size="sm" className="w-full sm:w-auto">
                 Manage Repositories
               </Button>
             </Link>
-            <Link href="/reports">
-              <Button size="sm">View All Reports</Button>
+            <Link href="/reports" className="flex-1 sm:flex-none">
+              <Button size="sm" className="w-full sm:w-auto">
+                View All Reports
+              </Button>
             </Link>
           </div>
         </div>
 
-        {/* Actionable operational alerts */}
         {delayedOrFailed.length > 0 && (
           <Alert variant="destructive">
             <AlertTriangle className="h-4 w-4 inline mr-2" />
@@ -111,23 +112,20 @@ export default async function OverviewPage() {
         {(failedDeliveries?.length ?? 0) > 0 && (
           <Alert variant="warning">
             <MailWarning className="h-4 w-4 inline mr-2" />
-            <AlertTitle>
-              {failedDeliveries?.length} email delivery failure(s)
-            </AlertTitle>
+            <AlertTitle>{failedDeliveries?.length} email delivery failure(s)</AlertTitle>
             <AlertDescription>
               Report commits succeeded, but one or more Resend recipient deliveries failed. Open the affected report to inspect delivery status.
             </AlertDescription>
           </Alert>
         )}
 
-        {/* 30-day summary metrics */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Card>
             <CardHeader className="pb-2">
               <CardDescription>Watched Repositories</CardDescription>
               <CardTitle className="text-3xl">{activeRepoIds.length}</CardTitle>
             </CardHeader>
-            <CardContent className="text-xs text-zinc-500">
+            <CardContent className="text-xs text-muted-foreground">
               Active monitoring subscriptions
             </CardContent>
           </Card>
@@ -137,7 +135,7 @@ export default async function OverviewPage() {
               <CardDescription>Reports (30d)</CardDescription>
               <CardTitle className="text-3xl">{reportList.length}</CardTitle>
             </CardHeader>
-            <CardContent className="text-xs text-zinc-500 flex items-center gap-1">
+            <CardContent className="text-xs text-muted-foreground flex items-center gap-1">
               <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
               Merged PRs analyzed
             </CardContent>
@@ -146,12 +144,12 @@ export default async function OverviewPage() {
           <Card>
             <CardHeader className="pb-2">
               <CardDescription>High / Critical (30d)</CardDescription>
-              <CardTitle className="text-3xl text-orange-700">
+              <CardTitle className="text-3xl text-orange-600 dark:text-orange-400">
                 {highRiskReports.length}
               </CardTitle>
             </CardHeader>
-            <CardContent className="text-xs text-zinc-500 flex items-center gap-1">
-              <ShieldAlert className="h-3.5 w-3.5 text-orange-600" />
+            <CardContent className="text-xs text-muted-foreground flex items-center gap-1">
+              <ShieldAlert className="h-3.5 w-3.5 text-orange-600 dark:text-orange-400" />
               Requires engineering attention
             </CardContent>
           </Card>
@@ -161,14 +159,13 @@ export default async function OverviewPage() {
               <CardDescription>Delayed / Failed</CardDescription>
               <CardTitle className="text-3xl">{delayedOrFailed.length}</CardTitle>
             </CardHeader>
-            <CardContent className="text-xs text-zinc-500 flex items-center gap-1">
-              <Clock className="h-3.5 w-3.5 text-zinc-500" />
+            <CardContent className="text-xs text-muted-foreground flex items-center gap-1">
+              <Clock className="h-3.5 w-3.5 text-muted-foreground" />
               Pipeline exceptions (30d)
             </CardContent>
           </Card>
         </div>
 
-        {/* Recent High-Risk & Latest Reports */}
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Recent Reports &amp; High-Risk Alerts</CardTitle>
@@ -178,35 +175,35 @@ export default async function OverviewPage() {
           </CardHeader>
           <CardContent>
             {reportList.length === 0 ? (
-              <div className="py-8 text-center text-sm text-zinc-500">
+              <div className="py-8 text-center text-sm text-muted-foreground">
                 No merged PR reports yet. Enable monitoring on a repository under{" "}
-                <Link href="/repositories" className="underline text-zinc-900">
+                <Link href="/repositories" className="underline text-primary">
                   Repositories
                 </Link>{" "}
                 and merge a pull request.
               </div>
             ) : (
-              <div className="divide-y divide-zinc-100">
+              <div className="divide-y divide-border">
                 {reportList.slice(0, 10).map((r) => {
                   const pr = prMap.get(r.canonical_pr_id);
                   const repo = pr ? (Array.isArray(pr.repo) ? pr.repo[0] : pr.repo) : null;
                   return (
                     <div
                       key={r.id}
-                      className="flex flex-wrap items-center justify-between gap-3 py-3"
+                      className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 py-3"
                     >
                       <div className="min-w-0">
                         <Link
                           href={`/reports/${r.id}`}
-                          className="font-medium text-zinc-900 hover:underline"
+                          className="font-medium text-foreground hover:text-primary hover:underline block truncate"
                         >
                           {repo?.full_name ?? "repo"} #{pr?.pr_number}: {pr?.title}
                         </Link>
-                        <div className="text-xs text-zinc-500">
+                        <div className="text-xs text-muted-foreground">
                           v{r.version} &middot; {new Date(r.created_at).toLocaleString()}
                         </div>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 shrink-0">
                         <AnalysisStatusBadge status={r.status} />
                         <RiskBadge risk={r.overall_risk} />
                       </div>

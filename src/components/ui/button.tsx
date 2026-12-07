@@ -3,16 +3,19 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
-        default: "bg-zinc-900 text-zinc-50 hover:bg-zinc-800",
-        destructive: "bg-red-600 text-white hover:bg-red-700",
-        outline: "border border-zinc-200 bg-white hover:bg-zinc-100 text-zinc-900",
-        secondary: "bg-zinc-100 text-zinc-900 hover:bg-zinc-200",
-        ghost: "hover:bg-zinc-100 text-zinc-900",
-        link: "text-zinc-900 underline-offset-4 hover:underline",
+        default: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-2xs",
+        destructive:
+          "bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-2xs",
+        outline:
+          "border border-input bg-background hover:bg-muted text-foreground shadow-2xs",
+        secondary:
+          "bg-secondary text-secondary-foreground hover:bg-secondary/90 shadow-2xs",
+        ghost: "hover:bg-muted text-foreground",
+        link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
         default: "h-9 px-4 py-2",

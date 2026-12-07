@@ -99,8 +99,8 @@ export function ReportsClient() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">Reports</h1>
-        <p className="text-sm text-zinc-500">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Reports</h1>
+        <p className="text-sm text-muted-foreground">
           Searchable post-merge risk analyses and immutable rerun history.
         </p>
       </div>
@@ -110,7 +110,7 @@ export function ReportsClient() {
           <CardTitle className="text-base">Filters</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
             <Input
               placeholder="PR # or title..."
               value={q}
@@ -120,7 +120,7 @@ export function ReportsClient() {
               aria-label="Repository"
               value={repoId}
               onChange={(e) => setRepoId(e.target.value)}
-              className="h-9 rounded-md border border-zinc-200 bg-white px-2 text-sm"
+              className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground"
             >
               <option value="">All repositories</option>
               {repos.map((r) => (
@@ -133,7 +133,7 @@ export function ReportsClient() {
               aria-label="Risk level"
               value={risk}
               onChange={(e) => setRisk(e.target.value)}
-              className="h-9 rounded-md border border-zinc-200 bg-white px-2 text-sm"
+              className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground"
             >
               <option value="">All risk levels</option>
               <option value="Low">Low</option>
@@ -145,7 +145,7 @@ export function ReportsClient() {
               aria-label="Analysis status"
               value={status}
               onChange={(e) => setStatus(e.target.value)}
-              className="h-9 rounded-md border border-zinc-200 bg-white px-2 text-sm"
+              className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground"
             >
               <option value="">All statuses</option>
               <option value="queued">queued</option>
@@ -161,14 +161,17 @@ export function ReportsClient() {
               value={fromDate}
               onChange={(e) => setFromDate(e.target.value)}
             />
-            <div className="flex gap-2">
+            <div className="flex flex-col sm:flex-row gap-2">
               <Input
                 type="date"
                 aria-label="To date"
                 value={toDate}
                 onChange={(e) => setToDate(e.target.value)}
+                className="flex-1"
               />
-              <Button onClick={applyFilters}>Apply</Button>
+              <Button onClick={applyFilters} className="w-full sm:w-auto">
+                Apply
+              </Button>
             </div>
           </div>
         </CardContent>
@@ -183,55 +186,90 @@ export function ReportsClient() {
       <Card>
         <CardContent className="pt-5">
           {loading && items.length === 0 ? (
-            <div className="py-8 text-center text-sm text-zinc-500">Loading reports...</div>
+            <div className="py-8 text-center text-sm text-muted-foreground">
+              Loading reports...
+            </div>
           ) : items.length === 0 ? (
-            <div className="py-8 text-center text-sm text-zinc-500">
+            <div className="py-8 text-center text-sm text-muted-foreground">
               No reports match the selected filters.
             </div>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Pull Request</TableHead>
-                  <TableHead>Version</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Risk</TableHead>
-                  <TableHead>Findings</TableHead>
-                  <TableHead>Created</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
+            <>
+              {/* Mobile cards */}
+              <div className="space-y-3 md:hidden">
                 {items.map((item) => (
-                  <TableRow key={item.id}>
-                    <TableCell>
-                      <Link
-                        href={`/reports/${item.id}`}
-                        className="font-medium text-zinc-900 hover:underline"
-                      >
-                        {item.pr?.repo_full_name ?? "repo"} #{item.pr?.pr_number}:{" "}
-                        {item.pr?.title}
-                      </Link>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-mono text-xs">v{item.version}</span>
-                        {item.is_latest && <Badge variant="secondary">Latest</Badge>}
-                      </div>
-                    </TableCell>
-                    <TableCell>
+                  <Link
+                    key={item.id}
+                    href={`/reports/${item.id}`}
+                    className="block rounded-lg border border-border bg-background p-4 space-y-2 hover:bg-muted/40 transition-colors"
+                  >
+                    <div className="font-medium text-foreground break-words">
+                      {item.pr?.repo_full_name ?? "repo"} #{item.pr?.pr_number}:{" "}
+                      {item.pr?.title}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-mono text-xs text-muted-foreground">
+                        v{item.version}
+                      </span>
+                      {item.is_latest && <Badge variant="secondary">Latest</Badge>}
                       <AnalysisStatusBadge status={item.status} />
-                    </TableCell>
-                    <TableCell>
                       <RiskBadge risk={item.overall_risk} />
-                    </TableCell>
-                    <TableCell>{item.findings_count}</TableCell>
-                    <TableCell className="text-xs text-zinc-500">
-                      {new Date(item.created_at).toLocaleString()}
-                    </TableCell>
-                  </TableRow>
+                    </div>
+                    <div className="flex items-center justify-between text-xs text-muted-foreground">
+                      <span>{item.findings_count} finding(s)</span>
+                      <span>{new Date(item.created_at).toLocaleString()}</span>
+                    </div>
+                  </Link>
                 ))}
-              </TableBody>
-            </Table>
+              </div>
+
+              {/* Desktop table */}
+              <div className="hidden md:block">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Pull Request</TableHead>
+                      <TableHead>Version</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Risk</TableHead>
+                      <TableHead>Findings</TableHead>
+                      <TableHead>Created</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {items.map((item) => (
+                      <TableRow key={item.id}>
+                        <TableCell>
+                          <Link
+                            href={`/reports/${item.id}`}
+                            className="font-medium text-foreground hover:text-primary hover:underline"
+                          >
+                            {item.pr?.repo_full_name ?? "repo"} #{item.pr?.pr_number}:{" "}
+                            {item.pr?.title}
+                          </Link>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-mono text-xs">v{item.version}</span>
+                            {item.is_latest && <Badge variant="secondary">Latest</Badge>}
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <AnalysisStatusBadge status={item.status} />
+                        </TableCell>
+                        <TableCell>
+                          <RiskBadge risk={item.overall_risk} />
+                        </TableCell>
+                        <TableCell>{item.findings_count}</TableCell>
+                        <TableCell className="text-xs text-muted-foreground">
+                          {new Date(item.created_at).toLocaleString()}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </>
           )}
           {nextCursor && (
             <div className="mt-4 flex justify-center">

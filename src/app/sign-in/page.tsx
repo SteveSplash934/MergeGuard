@@ -22,10 +22,10 @@ export default function SignInPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 px-4">
+    <div className="flex min-h-screen items-center justify-center bg-background px-4 py-8">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-zinc-900 text-white">
+          <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm">
             <ShieldAlert className="h-6 w-6" />
           </div>
           <CardTitle className="text-xl">Sign in to MergeGuard</CardTitle>
@@ -43,7 +43,7 @@ export default function SignInPage() {
             <Github className="h-4 w-4" />
             {loading ? "Redirecting to GitHub..." : "Continue with GitHub"}
           </Button>
-          <p className="text-center text-xs text-zinc-500">
+          <p className="text-center text-xs text-muted-foreground">
             Access is scoped strictly to repositories where you hold GitHub admin or maintainer permissions.
           </p>
         </CardContent>

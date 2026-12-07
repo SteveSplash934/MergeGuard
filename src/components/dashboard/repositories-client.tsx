@@ -115,20 +115,26 @@ export function RepositoriesClient({ installUrl }: { installUrl: string }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900">Repositories</h1>
-          <p className="text-sm text-zinc-500">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">Repositories</h1>
+          <p className="text-sm text-muted-foreground">
             Admin/maintainer repositories eligible for post-merge monitoring and email briefs.
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={handleSync} disabled={syncing}>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            className="flex-1 sm:flex-none"
+            onClick={handleSync}
+            disabled={syncing}
+          >
             <RefreshCw className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`} />
             {syncing ? "Syncing..." : "Sync GitHub"}
           </Button>
-          <a href={installUrl} target="_blank" rel="noreferrer">
-            <Button size="sm">
+          <a href={installUrl} target="_blank" rel="noreferrer" className="flex-1 sm:flex-none">
+            <Button size="sm" className="w-full sm:w-auto">
               Install GitHub App
               <ExternalLink className="h-3.5 w-3.5" />
             </Button>
@@ -143,19 +149,19 @@ export function RepositoriesClient({ installUrl }: { installUrl: string }) {
       )}
 
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between gap-4">
+        <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 space-y-0">
           <div>
             <CardTitle className="text-base">Connected Repositories</CardTitle>
             <CardDescription>
               Email recipients are restricted to active registered MergeGuard users.
             </CardDescription>
           </div>
-          <div className="flex gap-2">
+          <div className="flex w-full sm:w-auto gap-2">
             <Input
               placeholder="Filter owner/repo..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-56"
+              className="flex-1 sm:w-56"
             />
             <Button variant="outline" size="sm" onClick={() => loadRepos(search)}>
               Search
@@ -164,56 +170,62 @@ export function RepositoriesClient({ installUrl }: { installUrl: string }) {
         </CardHeader>
         <CardContent>
           {loading ? (
-            <div className="py-8 text-center text-sm text-zinc-500">Loading repositories...</div>
+            <div className="py-8 text-center text-sm text-muted-foreground">
+              Loading repositories...
+            </div>
           ) : repos.length === 0 ? (
-            <div className="py-8 text-center text-sm text-zinc-500">
+            <div className="py-8 text-center text-sm text-muted-foreground">
               No repositories found. Install the MergeGuard GitHub App and click Sync GitHub.
             </div>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Repository</TableHead>
-                  <TableHead>Monitor</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Min Risk</TableHead>
-                  <TableHead>Recipients (Account Users)</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
+            <>
+              {/* Mobile cards */}
+              <div className="space-y-3 md:hidden">
                 {repos.map((repo) => {
                   const busy = savingId === repo.id;
                   const selectedIds = new Set(repo.subscription.recipients.map((r) => r.id));
                   return (
-                    <TableRow key={repo.id}>
-                      <TableCell>
-                        <div className="font-medium text-zinc-900">{repo.full_name}</div>
-                        <div className="flex items-center gap-1.5 mt-1">
-                          <Badge variant="outline">{repo.visibility}</Badge>
-                          <Badge variant="secondary">{repo.subscription.status}</Badge>
+                    <div
+                      key={repo.id}
+                      className="rounded-lg border border-border bg-background p-4 space-y-3"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="font-medium text-foreground break-all">
+                            {repo.full_name}
+                          </div>
+                          <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                            <Badge variant="outline">{repo.visibility}</Badge>
+                            <Badge variant="secondary">{repo.subscription.status}</Badge>
+                          </div>
                         </div>
-                      </TableCell>
-                      <TableCell>
-                        <Switch
-                          aria-label={`Monitor ${repo.full_name}`}
-                          checked={repo.subscription.enabled}
-                          disabled={busy}
-                          onCheckedChange={(next) =>
-                            patchSubscription(repo.id, { enabled: next })
-                          }
-                        />
-                      </TableCell>
-                      <TableCell>
-                        <Switch
-                          aria-label={`Email alerts for ${repo.full_name}`}
-                          checked={repo.subscription.email_enabled}
-                          disabled={busy}
-                          onCheckedChange={(next) =>
-                            patchSubscription(repo.id, { email_enabled: next })
-                          }
-                        />
-                      </TableCell>
-                      <TableCell>
+                      </div>
+                      <div className="grid grid-cols-2 gap-3 pt-1">
+                        <div className="flex items-center justify-between rounded-md border border-border px-3 py-2">
+                          <span className="text-xs font-medium">Monitor</span>
+                          <Switch
+                            aria-label={`Monitor ${repo.full_name}`}
+                            checked={repo.subscription.enabled}
+                            disabled={busy}
+                            onCheckedChange={(next) =>
+                              patchSubscription(repo.id, { enabled: next })
+                            }
+                          />
+                        </div>
+                        <div className="flex items-center justify-between rounded-md border border-border px-3 py-2">
+                          <span className="text-xs font-medium">Email</span>
+                          <Switch
+                            aria-label={`Email alerts for ${repo.full_name}`}
+                            checked={repo.subscription.email_enabled}
+                            disabled={busy}
+                            onCheckedChange={(next) =>
+                              patchSubscription(repo.id, { email_enabled: next })
+                            }
+                          />
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-medium text-muted-foreground">Min Risk</span>
                         <select
                           aria-label={`Minimum risk for ${repo.full_name}`}
                           disabled={busy}
@@ -227,15 +239,18 @@ export function RepositoriesClient({ installUrl }: { installUrl: string }) {
                                 | "Critical",
                             })
                           }
-                          className="h-8 rounded-md border border-zinc-200 bg-white px-2 text-xs"
+                          className="h-8 rounded-md border border-input bg-background px-2 text-xs text-foreground"
                         >
                           <option value="Low">Low</option>
                           <option value="Medium">Medium</option>
                           <option value="High">High</option>
                           <option value="Critical">Critical</option>
                         </select>
-                      </TableCell>
-                      <TableCell>
+                      </div>
+                      <div className="space-y-1.5">
+                        <div className="text-xs font-medium text-muted-foreground">
+                          Recipients (Account Users)
+                        </div>
                         <div className="flex flex-wrap gap-1.5">
                           {availableUsers.map((u) => {
                             const active = selectedIds.has(u.id);
@@ -252,10 +267,10 @@ export function RepositoriesClient({ installUrl }: { installUrl: string }) {
                                     recipient_user_ids: [...next],
                                   });
                                 }}
-                                className={`rounded-md border px-2 py-0.5 text-xs transition-colors ${
+                                className={`rounded-md border px-2 py-1 text-xs transition-colors break-all ${
                                   active
-                                    ? "border-zinc-900 bg-zinc-900 text-white"
-                                    : "border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100"
+                                    ? "border-primary bg-primary text-primary-foreground"
+                                    : "border-border bg-card text-foreground hover:bg-muted"
                                 }`}
                               >
                                 {u.email}
@@ -263,12 +278,115 @@ export function RepositoriesClient({ installUrl }: { installUrl: string }) {
                             );
                           })}
                         </div>
-                      </TableCell>
-                    </TableRow>
+                      </div>
+                    </div>
                   );
                 })}
-              </TableBody>
-            </Table>
+              </div>
+
+              {/* Desktop table */}
+              <div className="hidden md:block">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Repository</TableHead>
+                      <TableHead>Monitor</TableHead>
+                      <TableHead>Email</TableHead>
+                      <TableHead>Min Risk</TableHead>
+                      <TableHead>Recipients (Account Users)</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {repos.map((repo) => {
+                      const busy = savingId === repo.id;
+                      const selectedIds = new Set(repo.subscription.recipients.map((r) => r.id));
+                      return (
+                        <TableRow key={repo.id}>
+                          <TableCell>
+                            <div className="font-medium text-foreground">{repo.full_name}</div>
+                            <div className="flex items-center gap-1.5 mt-1">
+                              <Badge variant="outline">{repo.visibility}</Badge>
+                              <Badge variant="secondary">{repo.subscription.status}</Badge>
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <Switch
+                              aria-label={`Monitor ${repo.full_name}`}
+                              checked={repo.subscription.enabled}
+                              disabled={busy}
+                              onCheckedChange={(next) =>
+                                patchSubscription(repo.id, { enabled: next })
+                              }
+                            />
+                          </TableCell>
+                          <TableCell>
+                            <Switch
+                              aria-label={`Email alerts for ${repo.full_name}`}
+                              checked={repo.subscription.email_enabled}
+                              disabled={busy}
+                              onCheckedChange={(next) =>
+                                patchSubscription(repo.id, { email_enabled: next })
+                              }
+                            />
+                          </TableCell>
+                          <TableCell>
+                            <select
+                              aria-label={`Minimum risk for ${repo.full_name}`}
+                              disabled={busy}
+                              value={repo.subscription.min_risk_level}
+                              onChange={(e) =>
+                                patchSubscription(repo.id, {
+                                  min_risk_level: e.target.value as
+                                    | "Low"
+                                    | "Medium"
+                                    | "High"
+                                    | "Critical",
+                                })
+                              }
+                              className="h-8 rounded-md border border-input bg-background px-2 text-xs text-foreground"
+                            >
+                              <option value="Low">Low</option>
+                              <option value="Medium">Medium</option>
+                              <option value="High">High</option>
+                              <option value="Critical">Critical</option>
+                            </select>
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex flex-wrap gap-1.5">
+                              {availableUsers.map((u) => {
+                                const active = selectedIds.has(u.id);
+                                return (
+                                  <button
+                                    key={u.id}
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={() => {
+                                      const next = new Set(selectedIds);
+                                      if (active) next.delete(u.id);
+                                      else next.add(u.id);
+                                      void patchSubscription(repo.id, {
+                                        recipient_user_ids: [...next],
+                                      });
+                                    }}
+                                    className={`rounded-md border px-2 py-0.5 text-xs transition-colors ${
+                                      active
+                                        ? "border-primary bg-primary text-primary-foreground"
+                                        : "border-border bg-card text-foreground hover:bg-muted"
+                                    }`}
+                                  >
+                                    {u.email}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </div>
+            </>
           )}
         </CardContent>
       </Card>

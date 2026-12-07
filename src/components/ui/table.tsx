@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 export function Table({ className, ...props }: React.TableHTMLAttributes<HTMLTableElement>) {
   return (
-    <div className="relative w-full overflow-auto">
+    <div className="relative w-full overflow-x-auto">
       <table className={cn("w-full caption-bottom text-sm", className)} {...props} />
     </div>
   );
@@ -13,7 +13,7 @@ export function TableHeader({
   className,
   ...props
 }: React.HTMLAttributes<HTMLTableSectionElement>) {
-  return <thead className={cn("[&_tr]:border-b border-zinc-200", className)} {...props} />;
+  return <thead className={cn("[&_tr]:border-b border-border", className)} {...props} />;
 }
 
 export function TableBody({
@@ -26,7 +26,7 @@ export function TableBody({
 export function TableRow({ className, ...props }: React.HTMLAttributes<HTMLTableRowElement>) {
   return (
     <tr
-      className={cn("border-b border-zinc-100 transition-colors hover:bg-zinc-50/70", className)}
+      className={cn("border-b border-border/70 transition-colors hover:bg-muted/50", className)}
       {...props}
     />
   );
@@ -36,7 +36,7 @@ export function TableHead({ className, ...props }: React.ThHTMLAttributes<HTMLTa
   return (
     <th
       className={cn(
-        "h-10 px-3 text-left align-middle font-medium text-zinc-500",
+        "h-10 px-3 text-left align-middle font-medium text-muted-foreground",
         className
       )}
       {...props}

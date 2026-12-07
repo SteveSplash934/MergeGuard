@@ -10,10 +10,10 @@ export function Alert({
 }) {
   const styles =
     variant === "destructive"
-      ? "border-red-200 bg-red-50 text-red-900"
+      ? "border-destructive/30 bg-destructive/10 text-destructive"
       : variant === "warning"
-        ? "border-amber-200 bg-amber-50 text-amber-900"
-        : "border-zinc-200 bg-zinc-50 text-zinc-900";
+        ? "border-amber-500/30 bg-amber-500/10 text-amber-900 dark:text-amber-200"
+        : "border-border bg-muted/60 text-foreground";
   return (
     <div
       role="alert"
