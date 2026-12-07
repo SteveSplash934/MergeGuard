@@ -102,7 +102,7 @@ export function SettingsClient({ installUrl }: { installUrl: string }) {
   }
 
   return (
-    <div className="space-y-6 max-w-3xl">
+    <div className="mx-auto w-full max-w-3xl space-y-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight text-foreground">
           Account Settings
