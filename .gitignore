@@ -1,0 +1,14 @@
+node_modules/
+.next/
+.open-next/
+.sst/
+out/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+supabase/.branches/
+supabase/.temp/
+*.tsbuildinfo
+next-env.d.ts

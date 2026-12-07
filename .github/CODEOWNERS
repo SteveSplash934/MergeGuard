@@ -1,0 +1,11 @@
+# MergeGuard Review Ownership (ADR-032)
+* @SteveSplash934
+
+# Security-critical, schema, infrastructure, and CI paths
+/supabase/migrations/ @SteveSplash934
+/sst.config.ts @SteveSplash934
+/src/lib/auth* @SteveSplash934
+/src/lib/crypto.ts @SteveSplash934
+/src/app/api/webhooks/ @SteveSplash934
+/src/lib/github/ @SteveSplash934
+/.github/workflows/ @SteveSplash934
